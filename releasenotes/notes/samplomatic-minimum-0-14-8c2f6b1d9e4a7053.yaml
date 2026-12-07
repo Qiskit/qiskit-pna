@@ -1,4 +1,0 @@
----
-upgrade:
-  - |
-    The minimum supported version of ``samplomatic`` is now 0.14.
