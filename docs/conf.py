@@ -25,7 +25,7 @@ project_copyright = "2025, Qiskit addons team"
 description = "Generate an error-mitigating observable by propagating it through the anti-noise channel affecting circuit gates."
 author = "Qiskit addons team"
 language = "en"
-release = metadata_version("qiskit-addon-pna")
+release = metadata_version("qiskit-pna")
 
 html_theme = "qiskit-ecosystem"
 
@@ -97,7 +97,7 @@ nbsphinx_execute = "never"
 
 add_module_names = False
 
-modindex_common_prefix = ["qiskit_addon_pna."]
+modindex_common_prefix = ["qiskit_pna."]
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
@@ -115,7 +115,7 @@ plot_html_show_source_link = False
 # ----------------------------------------------------------------------------------
 
 _inlined_apis = [
-    ("qiskit_addon_pna.pna", "generate_noise_mitigating_observable"),
+    ("qiskit_pna.pna", "generate_noise_mitigating_observable"),
 ]
 
 # ----------------------------------------------------------------------------------
@@ -155,7 +155,7 @@ def linkcode_resolve(domain, info):
 
     module_name = info["module"]
     module = sys.modules.get(module_name)
-    if module is None or "qiskit_addon_pna" not in module_name:
+    if module is None or "qiskit_pna" not in module_name:
         return None
 
     def is_valid_code_object(obj):
@@ -180,9 +180,9 @@ def linkcode_resolve(domain, info):
         full_file_name = inspect.getsourcefile(obj)
     except TypeError:
         return None
-    if full_file_name is None or "/qiskit_addon_pna/" not in full_file_name:
+    if full_file_name is None or "/qiskit_pna/" not in full_file_name:
         return None
-    file_name = full_file_name.split("/qiskit_addon_pna/")[-1]
+    file_name = full_file_name.split("/qiskit_pna/")[-1]
 
     try:
         source, lineno = inspect.getsourcelines(obj)
@@ -191,4 +191,4 @@ def linkcode_resolve(domain, info):
     else:
         ending_lineno = lineno + len(source) - 1
         linespec = f"#L{lineno}-L{ending_lineno}"
-    return f"https://github.com/Qiskit/qiskit-addon-pna/tree/{GITHUB_BRANCH}/qiskit_addon_pna/{file_name}{linespec}"
+    return f"https://github.com/Qiskit/qiskit-pna/tree/{GITHUB_BRANCH}/qiskit_pna/{file_name}{linespec}"

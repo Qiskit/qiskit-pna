@@ -1,17 +1,22 @@
 <!-- SHIELDS -->
 <div align="left">
 
-  [![Release](https://img.shields.io/pypi/v/qiskit-addon-pna)](https://github.com/Qiskit/qiskit-addon-pna/releases)
+  [![Release](https://img.shields.io/pypi/v/qiskit-pna)](https://github.com/Qiskit/qiskit-pna/releases)
   ![Platform](https://img.shields.io/badge/%F0%9F%92%BB%20Platform-Linux%20%7C%20macOS-informational)
-  [![Python](https://img.shields.io/pypi/pyversions/qiskit-addon-pna?label=Python&logo=python)](https://www.python.org/)
+  [![Python](https://img.shields.io/pypi/pyversions/qiskit-pna?label=Python&logo=python)](https://www.python.org/)
   [![Qiskit](https://img.shields.io/badge/Qiskit%20-%20%3E%3D2.2%20-%20%236133BD?logo=Qiskit)](https://github.com/Qiskit/qiskit)
-  [![License](https://img.shields.io/github/license/Qiskit/qiskit-addon-pna?label=License)](LICENSE.txt)
-  [![Downloads](https://img.shields.io/pypi/dm/qiskit-addon-pna.svg?label=Downloads)](https://pypi.org/project/qiskit-addon-pna/)
-  [![Tests](https://github.com/Qiskit/qiskit-addon-pna/actions/workflows/test_latest_versions.yml/badge.svg)](https://github.com/Qiskit/qiskit-addon-pna/actions/workflows/test_latest_versions.yml)
-  [![Coverage](https://coveralls.io/repos/github/Qiskit/qiskit-addon-pna/badge.svg?branch=main)](https://coveralls.io/github/Qiskit/qiskit-addon-pna?branch=main)
+  [![License](https://img.shields.io/github/license/Qiskit/qiskit-pna?label=License)](LICENSE.txt)
+  [![Downloads](https://img.shields.io/pypi/dm/qiskit-pna.svg?label=Downloads)](https://pypi.org/project/qiskit-pna/)
+  [![Tests](https://github.com/Qiskit/qiskit-pna/actions/workflows/test_latest_versions.yml/badge.svg)](https://github.com/Qiskit/qiskit-pna/actions/workflows/test_latest_versions.yml)
+  [![Coverage](https://coveralls.io/repos/github/Qiskit/qiskit-pna/badge.svg?branch=main)](https://coveralls.io/github/Qiskit/qiskit-pna?branch=main)
 </div>
 
 # Propagated noise absorption (PNA)
+
+> [!NOTE]
+> This package was previously named `qiskit-addon-pna`. It is now distributed as `qiskit-pna` and
+> imported as `qiskit_pna`. The old `qiskit_addon_pna` import location still works but is
+> deprecated and will be removed in a future release.
 
 This package implements propagated noise absorption (PNA) [[1]](#references) for mitigating errors in the expectation value of observables. 
 
@@ -32,7 +37,7 @@ All documentation is available at https://quantum.cloud.ibm.com/docs/addons/qisk
 We encourage installing this package via `pip`, when possible:
 
 ```bash
-pip install 'qiskit-addon-pna'
+pip install qiskit-pna
 ```
 
 For more installation information refer to these [installation instructions](docs/install.rst).
@@ -100,9 +105,9 @@ In practice, we truncate once more by measuring only the largest terms in $\tild
 
 ### Contributing
 
-The source code is available [on GitHub](https://github.com/Qiskit/qiskit-addon-pna).
+The source code is available [on GitHub](https://github.com/Qiskit/qiskit-pna).
 
-The developer guide is located at [CONTRIBUTING.md](https://github.com/Qiskit/qiskit-addon-pna/blob/main/CONTRIBUTING.md)
+The developer guide is located at [CONTRIBUTING.md](https://github.com/Qiskit/qiskit-pna/blob/main/CONTRIBUTING.md)
 in the root of this project's repository.
 By participating, you are expected to uphold Qiskit's [code of conduct](https://github.com/Qiskit/qiskit/blob/main/CODE_OF_CONDUCT.md).
 

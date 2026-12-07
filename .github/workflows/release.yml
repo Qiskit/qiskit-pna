@@ -30,7 +30,7 @@ jobs:
     needs: github
     environment:
       name: pypi
-      url: https://pypi.org/p/qiskit-addon-pna
+      url: https://pypi.org/p/qiskit-pna
     permissions:
       id-token: write
     steps:
