@@ -363,3 +363,99 @@ class TestNoiseInjection(unittest.TestCase):
                 circuit,
                 {"r0": PauliLindbladMap.from_list([("ZZ", 0.1)], num_qubits=2)},
             )
+
+    def test_inject_learned_noise_mixed_sites_and_dressings(self):
+        # Each box is handled according to its own annotations: here the noise goes before the
+        # 2q gate of a left-dressed box and after the 2q gate of a right-dressed box.
+        circuit = QuantumCircuit(2)
+        with circuit.box([Twirl(dressing="left"), InjectNoise(ref="a", site="before")]):
+            circuit.rx(0.1, 0)
+            circuit.cx(0, 1)
+        with circuit.box([Twirl(dressing="right"), InjectNoise(ref="b", site="after")]):
+            circuit.cx(0, 1)
+            circuit.rx(0.2, 1)
+        noise_a = PauliLindbladMap.from_list([("XZ", 0.1)], num_qubits=2)
+        noise_b = PauliLindbladMap.from_list([("ZY", 0.2)], num_qubits=2)
+
+        expected = QuantumCircuit(2)
+        expected.rx(0.1, 0)
+        expected.append(_pauli_lindblad_map_to_layer_error(noise_a), [0, 1])
+        expected.cx(0, 1)
+        expected.cx(0, 1)
+        expected.append(_pauli_lindblad_map_to_layer_error(noise_b), [0, 1])
+        expected.rx(0.2, 1)
+
+        self.assertEqual(
+            _inject_learned_noise_to_boxed_circuit(circuit, {"a": noise_a, "b": noise_b}),
+            expected,
+        )
+
+    def test_inject_learned_noise_box_with_permuted_qubits(self):
+        # A box may bind the qubits of its body in any order. The gates must follow that binding,
+        # while the noise acts on the qubits of the box in their order in the circuit.
+        body = QuantumCircuit(2)
+        body.rx(0.1, 0)
+        body.cx(0, 1)
+        circuit = QuantumCircuit(3)
+        circuit.box(
+            body,
+            [2, 0],
+            [],
+            annotations=[Twirl(dressing="left"), InjectNoise(ref="r0", site="before")],
+        )
+        noise = PauliLindbladMap.from_list([("XZ", 0.1)], num_qubits=2)
+
+        expected = QuantumCircuit(3)
+        expected.rx(0.1, 2)
+        expected.append(_pauli_lindblad_map_to_layer_error(noise), [0, 2])
+        expected.cx(2, 0)
+
+        self.assertEqual(_inject_learned_noise_to_boxed_circuit(circuit, {"r0": noise}), expected)
+
+    def test_inject_learned_noise_boxes_without_noise(self):
+        # Boxes without an InjectNoise annotation are unboxed as they are, following the binding of
+        # their qubits and clbits. Measurements are only removed from a box that ends the circuit.
+        noise = PauliLindbladMap.from_list([("XZ", 0.1)], num_qubits=2)
+        measure_body = QuantumCircuit(2, 2)
+        measure_body.rx(0.4, 0)
+        measure_body.measure(0, 1)
+        measure_body.measure(1, 0)
+
+        def boxed_circuit():
+            circuit = QuantumCircuit(2, 2)
+            with circuit.box([Twirl(dressing="left"), InjectNoise(ref="r0", site="before")]):
+                circuit.cx(0, 1)
+            with circuit.box([Twirl(dressing="left")]):
+                circuit.rx(0.3, 0)
+            circuit.box(measure_body, [1, 0], [0, 1], annotations=[Twirl(dressing="left")])
+            return circuit
+
+        def expected_circuit(with_measurements):
+            expected = QuantumCircuit(2, 2)
+            expected.append(_pauli_lindblad_map_to_layer_error(noise), [0, 1])
+            expected.cx(0, 1)
+            expected.rx(0.3, 0)
+            expected.rx(0.4, 1)
+            if with_measurements:
+                expected.measure(1, 1)
+                expected.measure(0, 0)
+            return expected
+
+        # By default, the measurements of the final box are removed.
+        self.assertEqual(
+            _inject_learned_noise_to_boxed_circuit(boxed_circuit(), {"r0": noise}),
+            expected_circuit(with_measurements=False),
+        )
+        # They are kept on request ...
+        self.assertEqual(
+            _inject_learned_noise_to_boxed_circuit(
+                boxed_circuit(), {"r0": noise}, remove_final_measurements=False
+            ),
+            expected_circuit(with_measurements=True),
+        )
+        # ... and when the box is not the last instruction of the circuit.
+        circuit = boxed_circuit()
+        circuit.x(0)
+        expected = expected_circuit(with_measurements=True)
+        expected.x(0)
+        self.assertEqual(_inject_learned_noise_to_boxed_circuit(circuit, {"r0": noise}), expected)
