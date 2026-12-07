@@ -29,11 +29,11 @@ There are two primary ways to install the packages:
 Option 1: Install from PyPI
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The most straightforward way to install the ``qiskit-addon-pna`` package is via ``PyPI``.
+The most straightforward way to install the ``qiskit-pna`` package is via ``PyPI``.
 
 .. code:: sh
 
-    pip install 'qiskit-addon-pna'
+    pip install qiskit-pna
 
 
 .. _Option 2:
@@ -43,20 +43,20 @@ Option 2: Install from source
 
 If you plan to develop in the repository or run the notebooks locally, you should install from source.
 
-First, clone the ``qiskit-addon-pna`` repository.
+First, clone the ``qiskit-pna`` repository.
 
 .. code:: sh
 
-    git clone git@github.com:Qiskit/qiskit-addon-pna.git
+    git clone git@github.com:Qiskit/qiskit-pna.git
 
 Next, upgrade pip and enter the repository.
 
 .. code:: sh
 
     pip install --upgrade pip
-    cd qiskit-addon-pna
+    cd qiskit-pna
 
-The next step is to install ``qiskit-addon-pna`` to the virtual environment. If you plan to run the notebooks and their visualizations, install the
+The next step is to install ``qiskit-pna`` to the virtual environment. If you plan to run the notebooks and their visualizations, install the
 notebook dependencies.
 If you plan on developing in the repository, install the ``dev`` dependencies.
 
