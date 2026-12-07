@@ -17,10 +17,10 @@ import unittest
 import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import PauliLindbladMap, SparsePauliOp
-from qiskit_addon_pna import generate_noise_mitigating_observable
-from qiskit_addon_pna.pna import _keep_k_largest
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise.errors import PauliLindbladError
+from qiskit_pna import generate_noise_mitigating_observable
+from qiskit_pna.pna import _keep_k_largest
 from samplomatic.annotations import InjectNoise
 from samplomatic.transpiler import generate_boxing_pass_manager
 from samplomatic.utils import get_annotation

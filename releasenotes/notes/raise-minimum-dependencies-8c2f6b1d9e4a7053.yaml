@@ -1,0 +1,6 @@
+---
+upgrade:
+  - |
+    The minimum supported versions of some dependencies have been raised to ``qiskit`` 2.2,
+    ``qiskit-aer`` 0.17.1 and ``samplomatic`` 0.14, and ``pauli-prop`` now has a minimum of 0.1.
+    The previously declared minimums could not be installed together.
