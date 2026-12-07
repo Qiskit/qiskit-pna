@@ -17,11 +17,11 @@ import unittest
 import numpy as np
 from qiskit.circuit import QuantumCircuit
 from qiskit.quantum_info import Pauli, PauliLindbladMap
-from qiskit_addon_pna.pna import (
+from qiskit_aer.noise.errors import PauliLindbladError
+from qiskit_pna.pna import (
     _inject_learned_noise_to_boxed_circuit,
     _pauli_lindblad_map_to_layer_error,
 )
-from qiskit_aer.noise.errors import PauliLindbladError
 from samplomatic.annotations import InjectNoise, Twirl
 from samplomatic.transpiler import generate_boxing_pass_manager
 from samplomatic.utils import find_unique_box_instructions

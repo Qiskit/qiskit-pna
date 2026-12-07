@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "qiskit-addon-pna"
+name = "qiskit-pna"
 version = "0.2.0"
 readme = "README.md"
 description = "Mitigate a global noise channel by propagating an observable through the anti-noise."
@@ -37,7 +37,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "qiskit-addon-pna[test,doctest,nbtest,lint,docs]",
+    "qiskit-pna[test,doctest,nbtest,lint,docs]",
     "tox>=4.4.3",
 ]
 basetest = [
@@ -46,14 +46,14 @@ basetest = [
     "pytest-subtests>=0.14",
 ]
 test = [
-    "qiskit-addon-pna[basetest]",
+    "qiskit-pna[basetest]",
 ]
 doctest = [
-    "qiskit-addon-pna[basetest,notebook-dependencies]",
+    "qiskit-pna[basetest,notebook-dependencies]",
     "pytest-doctestplus>=1.2.1",
 ]
 nbtest = [
-    "qiskit-addon-pna[basetest]",
+    "qiskit-pna[basetest]",
     "nbmake>=1.5.0",
 ]
 style = [
@@ -61,21 +61,21 @@ style = [
     "nbqa>=1.8.5",
 ]
 lint = [
-    "qiskit-addon-pna[style]",
+    "qiskit-pna[style]",
     "mypy==1.19.0",
     "pylint==4.0.4",
     "reno>=4.1",
     "toml>=0.9.6",
 ]
 notebook-dependencies = [
-    "qiskit-addon-pna",
+    "qiskit-pna",
     "qiskit-ibm-runtime>=0.38",
     "matplotlib",
     "pylatexenc",
 
 ]
 docs = [
-    "qiskit-addon-pna[test,notebook-dependencies,doctest]",
+    "qiskit-pna[test,notebook-dependencies,doctest]",
     "qiskit-sphinx-theme~=2.0.0",
     "jupyter-sphinx",
     "sphinx-design",
@@ -97,6 +97,8 @@ show_missing = true
 
 [tool.hatch.build.targets.wheel]
 only-include = [
+    "qiskit_pna",
+    # Deprecated alias of `qiskit_pna`, kept so that imports of the old package name keep working.
     "qiskit_addon_pna",
 ]
 
@@ -129,11 +131,11 @@ enable = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["./qiskit_addon_pna/", "./test/"]
+testpaths = ["./qiskit_pna/", "./test/"]
 
 [tool.ruff]
 line-length = 100
-src = ["qiskit_addon_pna", "test"]
+src = ["qiskit_pna", "qiskit_addon_pna", "test"]
 target-version = "py310"
 
 [tool.ruff.lint]
@@ -169,7 +171,7 @@ max-args = 6
 notice-rgx = """
 # This code is a Qiskit project.
 #
-# \\(C\\) Copyright IBM 2025\\.
+# \\(C\\) Copyright IBM \\d{4}((,\\s)\\d{4})*\\.
 #
 # This code is licensed under the Apache License, Version 2\\.0\\. You may
 # obtain a copy of this license in the LICENSE\\.txt file in the root directory
