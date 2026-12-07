@@ -1,0 +1,10 @@
+---
+upgrade:
+  - |
+    :func:`qiskit_pna.generate_noise_mitigating_observable` now reads the noise injection site of
+    each box from its ``InjectNoise`` annotation by default, instead of always injecting before the
+    two-qubit gates. Boxes with an ``InjectNoise`` annotation must also have a ``Twirl`` annotation.
+deprecations:
+  - |
+    The ``inject_noise_before`` argument of :func:`qiskit_pna.generate_noise_mitigating_observable`
+    is deprecated. Set the ``site`` of each ``InjectNoise`` annotation instead.

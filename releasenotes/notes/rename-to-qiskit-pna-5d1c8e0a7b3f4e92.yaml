@@ -1,0 +1,15 @@
+---
+upgrade:
+  - |
+    The ``qiskit-addon-pna`` package has been renamed to ``qiskit-pna``, and its import location has
+    changed from ``qiskit_addon_pna`` to ``qiskit_pna``. To upgrade, replace ``qiskit-addon-pna``
+    with ``qiskit-pna`` in your declared project dependencies (uninstalling ``qiskit-addon-pna``
+    before installing ``qiskit-pna``) and update your imports as follows:
+
+    - ``qiskit_addon_pna`` -> ``qiskit_pna``
+    - ``qiskit_addon_pna.pna`` -> ``qiskit_pna.pna``
+deprecations:
+  - |
+    The ``qiskit_addon_pna`` import location is deprecated and will be removed in a future release.
+    It is still shipped with ``qiskit-pna`` as an alias of :mod:`qiskit_pna`, but importing it now
+    emits a ``DeprecationWarning``. Import from :mod:`qiskit_pna` instead.

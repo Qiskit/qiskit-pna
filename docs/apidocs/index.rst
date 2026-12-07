@@ -6,11 +6,11 @@
    "API reference" toctree in ``index.rst``). They are still built so the
    generated HTML is available in the Sphinx artifact for downstream ingestion.
 
-***********************************
-``qiskit-addon-pna`` API reference
-***********************************
+****************************
+``qiskit-pna`` API reference
+****************************
 
 .. toctree::
    :maxdepth: 1
 
-   qiskit_addon_pna
+   qiskit_pna

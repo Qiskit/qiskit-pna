@@ -17,10 +17,10 @@ import unittest
 import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import PauliLindbladMap, SparsePauliOp
-from qiskit_addon_pna import generate_noise_mitigating_observable
-from qiskit_addon_pna.pna import _keep_k_largest
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise.errors import PauliLindbladError
+from qiskit_pna import generate_noise_mitigating_observable
+from qiskit_pna.pna import _keep_k_largest
 from samplomatic.annotations import InjectNoise
 from samplomatic.transpiler import generate_boxing_pass_manager
 from samplomatic.utils import get_annotation
@@ -97,6 +97,7 @@ class TestPNA(unittest.TestCase):
             enable_gates=True,
             inject_noise_targets="gates",
             inject_noise_strategy="individual_modification",
+            inject_noise_site="after",
         )
         boxed_circuit = boxing_pm.run(circuit_noiseless)
         boxed_circuit.data = boxed_circuit.data[:-1]
@@ -121,13 +122,27 @@ class TestPNA(unittest.TestCase):
             refs_to_noise_model_map={ref1: nm_0, ref2: nm_1},
             max_err_terms=4**num_qubits,
             max_obs_terms=(4**num_qubits) ** 3,
-            inject_noise_before=False,
             search_step=4**num_qubits,
             num_processes=8,
             atol=0.0,
         )
         mitigated_ev = rho_noisy.expectation_value(otilde)
         assert np.isclose(exact_ev, mitigated_ev)
+
+        # The deprecated argument still overrides the annotated sites, and warns.
+        with self.assertWarns(DeprecationWarning):
+            otilde_legacy = generate_noise_mitigating_observable(
+                boxed_circuit,
+                observable,
+                refs_to_noise_model_map={ref1: nm_0, ref2: nm_1},
+                max_err_terms=4**num_qubits,
+                max_obs_terms=(4**num_qubits) ** 3,
+                inject_noise_before=False,
+                search_step=4**num_qubits,
+                num_processes=8,
+                atol=0.0,
+            )
+        assert np.isclose(exact_ev, rho_noisy.expectation_value(otilde_legacy))
 
         otilde = generate_noise_mitigating_observable(
             circuit_noisy,
