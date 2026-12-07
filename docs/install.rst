@@ -43,18 +43,18 @@ Option 2: Install from source
 
 If you plan to develop in the repository or run the notebooks locally, you should install from source.
 
-First, clone the ``qiskit-addon-pna`` repository.
+First, clone the ``qiskit-pna`` repository.
 
 .. code:: sh
 
-    git clone git@github.com:Qiskit/qiskit-addon-pna.git
+    git clone git@github.com:Qiskit/qiskit-pna.git
 
 Next, upgrade pip and enter the repository.
 
 .. code:: sh
 
     pip install --upgrade pip
-    cd qiskit-addon-pna
+    cd qiskit-pna
 
 The next step is to install ``qiskit-pna`` to the virtual environment. If you plan to run the notebooks and their visualizations, install the
 notebook dependencies.

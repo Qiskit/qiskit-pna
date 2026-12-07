@@ -191,4 +191,4 @@ def linkcode_resolve(domain, info):
     else:
         ending_lineno = lineno + len(source) - 1
         linespec = f"#L{lineno}-L{ending_lineno}"
-    return f"https://github.com/Qiskit/qiskit-addon-pna/tree/{GITHUB_BRANCH}/qiskit_pna/{file_name}{linespec}"
+    return f"https://github.com/Qiskit/qiskit-pna/tree/{GITHUB_BRANCH}/qiskit_pna/{file_name}{linespec}"

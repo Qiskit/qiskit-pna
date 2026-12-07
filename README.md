@@ -1,14 +1,14 @@
 <!-- SHIELDS -->
 <div align="left">
 
-  [![Release](https://img.shields.io/pypi/v/qiskit-pna)](https://github.com/Qiskit/qiskit-addon-pna/releases)
+  [![Release](https://img.shields.io/pypi/v/qiskit-pna)](https://github.com/Qiskit/qiskit-pna/releases)
   ![Platform](https://img.shields.io/badge/%F0%9F%92%BB%20Platform-Linux%20%7C%20macOS-informational)
   [![Python](https://img.shields.io/pypi/pyversions/qiskit-pna?label=Python&logo=python)](https://www.python.org/)
   [![Qiskit](https://img.shields.io/badge/Qiskit%20-%20%3E%3D2.2%20-%20%236133BD?logo=Qiskit)](https://github.com/Qiskit/qiskit)
-  [![License](https://img.shields.io/github/license/Qiskit/qiskit-addon-pna?label=License)](LICENSE.txt)
+  [![License](https://img.shields.io/github/license/Qiskit/qiskit-pna?label=License)](LICENSE.txt)
   [![Downloads](https://img.shields.io/pypi/dm/qiskit-pna.svg?label=Downloads)](https://pypi.org/project/qiskit-pna/)
-  [![Tests](https://github.com/Qiskit/qiskit-addon-pna/actions/workflows/test_latest_versions.yml/badge.svg)](https://github.com/Qiskit/qiskit-addon-pna/actions/workflows/test_latest_versions.yml)
-  [![Coverage](https://coveralls.io/repos/github/Qiskit/qiskit-addon-pna/badge.svg?branch=main)](https://coveralls.io/github/Qiskit/qiskit-addon-pna?branch=main)
+  [![Tests](https://github.com/Qiskit/qiskit-pna/actions/workflows/test_latest_versions.yml/badge.svg)](https://github.com/Qiskit/qiskit-pna/actions/workflows/test_latest_versions.yml)
+  [![Coverage](https://coveralls.io/repos/github/Qiskit/qiskit-pna/badge.svg?branch=main)](https://coveralls.io/github/Qiskit/qiskit-pna?branch=main)
 </div>
 
 # Propagated noise absorption (PNA)
@@ -105,9 +105,9 @@ In practice, we truncate once more by measuring only the largest terms in $\tild
 
 ### Contributing
 
-The source code is available [on GitHub](https://github.com/Qiskit/qiskit-addon-pna).
+The source code is available [on GitHub](https://github.com/Qiskit/qiskit-pna).
 
-The developer guide is located at [CONTRIBUTING.md](https://github.com/Qiskit/qiskit-addon-pna/blob/main/CONTRIBUTING.md)
+The developer guide is located at [CONTRIBUTING.md](https://github.com/Qiskit/qiskit-pna/blob/main/CONTRIBUTING.md)
 in the root of this project's repository.
 By participating, you are expected to uphold Qiskit's [code of conduct](https://github.com/Qiskit/qiskit/blob/main/CODE_OF_CONDUCT.md).
 
