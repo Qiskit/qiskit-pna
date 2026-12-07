@@ -16,6 +16,7 @@
 import multiprocessing as mp
 import multiprocessing.sharedctypes
 import time
+import warnings
 from collections import deque
 
 import numpy as np
@@ -109,10 +110,14 @@ def generate_noise_mitigating_observable(
             This coarse-grain application of anti-noise to the observable comes at a loss of accuracy related to the probability
             that more than one error in the batch occurs when the circuit is run. This should usually not be set higher than
             ``max(1, num_processes // 2)``.
-        inject_noise_before: Controls where each layer's noise is placed relative to its 2q-gate content.
-            If ``None`` (default), the placement is read per layer from that box's ``InjectNoise.site``.
-            If ``True``/``False``, the noise is placed before/after the 2q-gate content for every layer,
-            overriding the annotations.
+        inject_noise_before: Deprecated. Leave this as ``None`` (default) so that the noise of each layer is placed before
+            or after the layer's 2q-gate content according to the ``site`` of that box's ``InjectNoise`` annotation. If
+            ``True``/``False``, the noise is placed before/after the 2q-gate content of every layer, overriding the
+            annotations.
+
+            .. deprecated:: 0.3.0
+               Passing ``True`` or ``False`` is deprecated and this argument will be removed in a future release.
+               Specify the site with the ``site`` of each ``InjectNoise`` annotation instead.
         mp_start_method: The method to use when starting new parallel processes. Valid values are ``fork``, ``spawn``,
             ``forkserver``, and ``None``. If ``None``, the default method will be used.
 
@@ -127,6 +132,14 @@ def generate_noise_mitigating_observable(
         ValueError: The observable must only contain real-valued coefficients
         ValueError: A box carries an ``InjectNoise`` annotation but no ``Twirl`` annotation
     """
+    if inject_noise_before is not None:
+        warnings.warn(
+            "The `inject_noise_before` argument is deprecated and will be removed in a future release. "
+            "Leave it unset and specify where the noise of each box is injected with the `site` of its "
+            "`InjectNoise` annotation instead.",
+            category=DeprecationWarning,
+            stacklevel=2,
+        )
     if observable.num_qubits != noisy_circuit.num_qubits:
         raise ValueError(f"{observable.num_qubits = } does not match {noisy_circuit.num_qubits = }")
     if batch_size < 1:

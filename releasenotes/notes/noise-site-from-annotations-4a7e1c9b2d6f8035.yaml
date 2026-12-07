@@ -1,0 +1,27 @@
+---
+upgrade:
+  - |
+    :func:`qiskit_pna.generate_noise_mitigating_observable` now reads where to inject the noise of
+    each box from the ``site`` of the box's ``InjectNoise`` annotation, so the noise can be placed
+    before some boxes and after others. Previously the noise was placed before the two-qubit gates
+    of every box unless ``inject_noise_before=False`` was given, whatever the annotations said.
+
+    This can change results for circuits that relied on the previous default. In particular, the
+    default ``site`` of ``InjectNoise`` is ``"before"`` in ``samplomatic`` 0.16 to 0.20 and
+    ``"after"`` from ``samplomatic`` 0.21, so set the ``site`` explicitly (for example with the
+    ``inject_noise_site`` argument of ``samplomatic.transpiler.generate_boxing_pass_manager``) if
+    your noise models assume a particular one.
+  - |
+    :func:`qiskit_pna.generate_noise_mitigating_observable` now raises a ``ValueError`` if a box
+    has an ``InjectNoise`` annotation but no ``Twirl`` annotation, consistent with ``samplomatic``.
+    The ``Twirl`` annotation is what defines on which side of the box its single-qubit gates are.
+deprecations:
+  - |
+    The ``inject_noise_before`` argument of :func:`qiskit_pna.generate_noise_mitigating_observable`
+    is deprecated and will be removed in a future release. Passing ``True`` or ``False`` still
+    overrides the annotations but emits a ``DeprecationWarning``. Specify the site with the
+    ``site`` of each ``InjectNoise`` annotation instead.
+fixes:
+  - |
+    The dressing side of a box is now read from its ``Twirl`` annotation instead of being inferred
+    from whether the first instruction of the box is a single-qubit gate.
