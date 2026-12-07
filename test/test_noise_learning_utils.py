@@ -16,7 +16,7 @@ import unittest
 
 import numpy as np
 from qiskit.circuit import QuantumCircuit
-from qiskit.quantum_info import Pauli, PauliLindbladMap
+from qiskit.quantum_info import Operator, Pauli, PauliLindbladMap
 from qiskit_aer.noise.errors import PauliLindbladError
 from qiskit_pna.pna import (
     _inject_learned_noise_to_boxed_circuit,
@@ -24,7 +24,7 @@ from qiskit_pna.pna import (
 )
 from samplomatic.annotations import InjectNoise, Twirl
 from samplomatic.transpiler import generate_boxing_pass_manager
-from samplomatic.utils import find_unique_box_instructions
+from samplomatic.utils import find_unique_box_instructions, get_annotation
 
 
 class TestNoiseInjection(unittest.TestCase):
@@ -202,11 +202,9 @@ class TestNoiseInjection(unittest.TestCase):
         circuit_left_dressed.sdg([0, 1, 2, 3])
         circuit_left_dressed.cz(0, 1)
         circuit_left_dressed.cz(2, 3)
-        circuit_left_dressed.barrier([0, 1, 2, 3])
         circuit_left_dressed.rx(3 * np.pi / 8, [1, 2])
         circuit_left_dressed.sdg([1, 2])
         circuit_left_dressed.cz(1, 2)
-        circuit_left_dressed.barrier([1, 2])
 
         # box the circuit
         pm = generate_boxing_pass_manager(
@@ -216,12 +214,37 @@ class TestNoiseInjection(unittest.TestCase):
             twirling_strategy="active",
             inject_noise_targets="gates",
             inject_noise_strategy="uniform_modification",
-            remove_barriers=True,
         )
         boxed_circuit_left_dressed = pm.run(circuit_left_dressed)
         boxed_circuit_left_dressed.data.pop()  # remove final empty box by undoing AddTerminalRightDressedBoxes
 
-        self.assertEqual(boxed_circuit_left_dressed, self.manually_boxed_circuit_left_dressed)
+        # Samplomatic is free to choose the noise references and the order of the qubits and of the
+        # commuting gates in each box, so compare what the boxes do rather than how they are stored.
+        expected = self.manually_boxed_circuit_left_dressed
+        self.assertEqual(len(boxed_circuit_left_dressed.data), len(expected.data))
+        refs = set()
+        for actual_inst, expected_inst in zip(
+            boxed_circuit_left_dressed.data, expected.data, strict=True
+        ):
+            self.assertEqual(actual_inst.operation.name, "box")
+            unboxed = []
+            for circuit, inst in (
+                (boxed_circuit_left_dressed, actual_inst),
+                (expected, expected_inst),
+            ):
+                qubits = [circuit.find_bit(qubit).index for qubit in inst.qubits]
+                unboxed.append(QuantumCircuit(circuit.num_qubits))
+                unboxed[-1].compose(inst.operation.body, qubits=qubits, inplace=True)
+            self.assertEqual(Operator(unboxed[0]), Operator(unboxed[1]))
+
+            self.assertEqual(
+                get_annotation(actual_inst.operation, Twirl),
+                get_annotation(expected_inst.operation, Twirl),
+            )
+            inject_noise = get_annotation(actual_inst.operation, InjectNoise)
+            self.assertEqual(inject_noise.ref, inject_noise.modifier_ref)
+            refs.add(inject_noise.ref)
+        self.assertEqual(len(refs), len(expected.data))
 
     def test_pauli_lindblad_map_to_layer_error(self):
         pl_sparse_list = [
