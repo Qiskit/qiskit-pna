@@ -1,27 +1,146 @@
-# qiskit-addon-pna has been renamed to qiskit-pna
+<!-- SHIELDS -->
+<div align="left">
 
-The `qiskit-addon-pna` package has been renamed to [`qiskit-pna`](https://pypi.org/project/qiskit-pna/),
-and its import name has changed from `qiskit_addon_pna` to `qiskit_pna`.
+  [![Release](https://img.shields.io/pypi/v/qiskit-pna)](https://github.com/Qiskit/qiskit-pna/releases)
+  ![Platform](https://img.shields.io/badge/%F0%9F%92%BB%20Platform-Linux%20%7C%20macOS-informational)
+  [![Python](https://img.shields.io/pypi/pyversions/qiskit-pna?label=Python&logo=python)](https://www.python.org/)
+  [![Qiskit](https://img.shields.io/badge/Qiskit%20-%20%3E%3D2.2%20-%20%236133BD?logo=Qiskit)](https://github.com/Qiskit/qiskit)
+  [![License](https://img.shields.io/github/license/Qiskit/qiskit-pna?label=License)](https://github.com/Qiskit/qiskit-pna/blob/main/LICENSE.txt)
+  [![Downloads](https://img.shields.io/pypi/dm/qiskit-pna.svg?label=Downloads)](https://pypi.org/project/qiskit-pna/)
+  [![Tests](https://github.com/Qiskit/qiskit-pna/actions/workflows/test_latest_versions.yml/badge.svg)](https://github.com/Qiskit/qiskit-pna/actions/workflows/test_latest_versions.yml)
+  [![Coverage](https://coveralls.io/repos/github/Qiskit/qiskit-pna/badge.svg?branch=main)](https://coveralls.io/github/Qiskit/qiskit-pna?branch=main)
+</div>
 
-This final release of `qiskit-addon-pna` only depends on `qiskit-pna`, so that upgrading
-`qiskit-addon-pna` installs the renamed package. No further releases will be made under this name.
+# Propagated noise absorption (PNA)
 
-To migrate:
+> [!IMPORTANT]
+> **`qiskit-addon-pna` has been renamed to [`qiskit-pna`](https://pypi.org/project/qiskit-pna/).**
+> This is the final release under the old name. It only installs `qiskit-pna`, and no further
+> releases will be made as `qiskit-addon-pna`. To migrate, replace `qiskit-addon-pna` with
+> `qiskit-pna` in your project dependencies and import `qiskit_pna` instead of `qiskit_addon_pna`.
+> The old `qiskit_addon_pna` import location still works but is deprecated and will be removed in
+> a future release.
 
-1. Replace `qiskit-addon-pna` with `qiskit-pna` in your project dependencies:
+This package implements propagated noise absorption (PNA) [[1]](#references) for mitigating errors in the expectation value of observables. 
 
-   ```bash
-   pip uninstall qiskit-addon-pna
-   pip install qiskit-pna
-   ```
+PNA works by "absorbing" the inverses of the learned noise channels into a target observable using Pauli propagation. That is, each Pauli noise generator in the noise model is classically propagated to the end of the circuit and applied to the observable. This results in a new observable that, when measured on a QPU, mitigates the learned gate noise.
 
-2. Update your imports:
+This package is suitable for estimating expectation values of general quantum circuits and Pauli observables; however, the technique is generally most effective on circuits that are near-Clifford.
 
-   - `qiskit_addon_pna` -> `qiskit_pna`
-   - `qiskit_addon_pna.pna` -> `qiskit_pna.pna`
+----------------------------------------------------------------------------------------------------
 
-The `qiskit_addon_pna` import name still works for now through a deprecated alias, but it emits a
-`DeprecationWarning` and will be removed in a future release.
+### Documentation
 
-- Source code: https://github.com/Qiskit/qiskit-pna
-- Documentation: https://qiskit.github.io/qiskit-pna/
+All documentation is available at https://quantum.cloud.ibm.com/docs/addons/qiskit-addon-pna.
+
+----------------------------------------------------------------------------------------------------
+
+### Installation
+
+We encourage installing this package via `pip`, when possible:
+
+```bash
+pip install qiskit-pna
+```
+
+For more installation information refer to these [installation instructions](https://github.com/Qiskit/qiskit-pna/blob/main/docs/install.rst).
+
+----------------------------------------------------------------------------------------------------
+
+### Getting started
+
+A simple guide to help you get started quickly with this package is available [here](https://github.com/Qiskit/qiskit-pna/blob/main/docs/guides/quickstart.ipynb).
+
+----------------------------------------------------------------------------------------------------
+
+### Use case examples
+
+This technique has been used to mitigate noise on 56-qubit Trotterized Ising models [[1]](#references). 
+
+----------------------------------------------------------------------------------------------------
+
+### Technical discussion
+
+#### Method overview
+
+Executing entangling gates on modern QPUs results in a substantial amount of noise. Until fully
+fault tolerant devices are available, ideal entangling gates, $\mathcal{U}$, will not be available.
+They will instead be affected by some noise channel, $\Lambda$.
+
+![Noisy experiment](https://raw.githubusercontent.com/Qiskit/qiskit-pna/main/docs/images/noisy_expt.png)
+
+It is possible to learn and efficiently characterize this gate noise as a Pauli-Lindblad model, and
+as shown in probabilistic error cancellation (PEC), we can mitigate the error by implementing the
+anti-noise, $\Lambda^{-1}$, with a QPU sampling protocol [[2]](#references). Other techniques, such as
+tensor-network error mitigation (TEM), implement the inverse noise channel as a classical
+post-processing step [[3]](#references).
+
+![Noise-mitigated picture](https://raw.githubusercontent.com/Qiskit/qiskit-pna/main/docs/images/noise_mitigated_expt.png)
+
+Like TEM, PNA implements the inverse noise channel in a classical processing step. While TEM uses
+tensor networks to describe and apply the noise-mitigating map to a set of informationally complete
+measurements, PNA uses Pauli propagation to propagate the observable, $O$, through the inverse noise
+channel. This results in a new observable, $\tilde{O}$, that when measured against the noisy state,
+mitigates the learned noise.
+
+![PNA picture](https://raw.githubusercontent.com/Qiskit/qiskit-pna/main/docs/images/pna_overview.png)
+
+#### Sources of bias
+
+1. This implementation propagates each Pauli error generator within each anti-noise channel, $\Lambda^{-1}_i$,
+to the end of the circuit. As each anti-noise generator is propagated forward through the circuit
+under the action of $N$ Pauli rotation gates of an $M$-qubit circuit, the number of terms will grow
+as $O(2^N)$ towards a maximum of $4^M$ unique Pauli components. To control the computational cost,
+terms with small coefficients must be truncated, which results in some error in the evolved
+anti-noise channel.
+
+2. In addition to the truncation of the evolved anti-noise channel, $\Lambda^{-1}$, $\tilde{O}$ is
+also truncated as it is propagated through $\Lambda^{-1}$. This is also a source of bias in the
+final mitigated expectation value.
+
+3. While letting $\tilde{O}$ grow larger during propagation will increase its accuracy, measuring it
+requires taking many more shots on the QPU. Typically this increases the coefficients of the original
+Pauli terms in $O$, along with creating many new Pauli terms with smaller coefficients. Both the
+rescaling of the original coefficients and the creation of new terms can increase sampling overhead.
+In practice, we truncate once more by measuring only the largest terms in $\tilde{O}$
+
+----------------------------------------------------------------------------------------------------
+
+### Contributing
+
+The source code is available [on GitHub](https://github.com/Qiskit/qiskit-pna).
+
+The developer guide is located at [CONTRIBUTING.md](https://github.com/Qiskit/qiskit-pna/blob/main/CONTRIBUTING.md)
+in the root of this project's repository.
+By participating, you are expected to uphold Qiskit's [code of conduct](https://github.com/Qiskit/qiskit/blob/main/CODE_OF_CONDUCT.md).
+
+----------------------------------------------------------------------------------------------------
+
+### Citing this package
+
+If you use this package in your research, use the [CITATION.bib](https://github.com/Qiskit/qiskit-pna/blob/main/CITATION.bib) file in this project’s repository to cite the appropriate reference(s).
+
+----------------------------------------------------------------------------------------------------
+
+### License
+
+[Apache License 2.0](https://github.com/Qiskit/qiskit-pna/blob/main/LICENSE.txt)
+
+----------------------------------------------------------------------------------------------------
+
+### Deprecation Policy
+
+We follow [semantic versioning](https://semver.org/). We may occasionally make breaking changes in
+order to improve the user experience. When possible, we will keep old interfaces and mark them as
+deprecated, as long as they can co-exist with the new ones. Each substantial improvement, breaking
+change, or deprecation will be documented in the [release notes](https://quantum.cloud.ibm.com/docs/api/qiskit-addon-pna/release-notes).
+
+----------------------------------------------------------------------------------------------------
+
+### References
+
+[1] Andrew Eddins, et al., [Computing noise-canceling observables via Pauli propagation](https://arxiv.org/abs/2606.20441), arXiv:2606.20441 [quant-ph].
+
+[2] Ewout van den Berg, et al., [Probabilistic error cancellation with sparse Pauli-Lindblad models on noisy quantum processors](https://arxiv.org/abs/2201.09866), arXiv:2201.09866 [quant-ph].
+
+[3] Sergei Filippov, et al., [Scalable tensor-network error mitigation for near-term quantum computing](https://arxiv.org/abs/2307.11740), arXiv:2307.11740 [quant-ph].
