@@ -69,7 +69,7 @@ lint = [
 ]
 notebook-dependencies = [
     "qiskit-pna",
-    "qiskit-ibm-runtime>=0.38",
+    "qiskit-ibm-runtime>=0.52.1",
     "matplotlib",
     "pylatexenc",
 
