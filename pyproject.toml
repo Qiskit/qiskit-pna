@@ -50,7 +50,7 @@ test = [
 ]
 doctest = [
     "qiskit-pna[basetest,notebook-dependencies]",
-    "pytest-doctestplus>=1.2.1",
+    "pytest-doctestplus>=1.7.1",
 ]
 nbtest = [
     "qiskit-pna[basetest]",
