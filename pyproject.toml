@@ -30,7 +30,7 @@ requires-python = ">=3.10"
 dependencies = [
     "qiskit>=2.2, <3",
     "numpy>=1.26",
-    "qiskit-aer>=0.17.1",
+    "qiskit-aer>=0.17.2",
     "samplomatic>=0.16",
     "pauli-prop>=0.1",
 ]
